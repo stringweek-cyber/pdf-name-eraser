@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src blob: data:; font-src blob: data:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>PDF 이름 지우기</title>
 <style>
-:root{--bg:#eef1f0;--card:#fff;--ink:#17211f;--sub:#56645f;--line:#cbd4d1;--main:#0b5d4e;--on:#fff;--hit:#d6336c}
-@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1c2422;--ink:#e8eeec;--sub:#a0afaa;--line:#36423e;--main:#6fd3bd;--on:#08261f;--hit:#e64980}}
+:root{--bg:#eef1f0;--card:#fff;--ink:#17211f;--sub:#56645f;--line:#cbd4d1;--main:#0b5d4e;--on:#fff;--hit:#d6336c;--red:#c81e1e}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1c2422;--ink:#e8eeec;--sub:#a0afaa;--line:#36423e;--main:#6fd3bd;--on:#08261f;--hit:#e64980;--red:#d92d2d}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
@@ -22,9 +22,12 @@ p{margin:0}.sub{color:var(--sub);font-size:15px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 details{margin-top:12px;font-size:15px}details label{display:block;margin:8px 0}.ck input{width:20px;height:20px;vertical-align:-4px;margin-right:8px;accent-color:var(--main)}summary{cursor:pointer;color:var(--sub);padding:6px 0}
 .f{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-#status{margin:18px 0 0;font-weight:600}
+#notice{margin-top:18px;padding:16px 18px;border:3px solid var(--red);border-radius:12px;background:var(--card);font-weight:700}
+#notice:has(#status:empty){display:none}
+#status{font-size:20px;line-height:1.4}
 #status.err{color:var(--hit)}
-#help{margin-top:4px}
+#help{margin:10px 0 0;padding-left:20px;font-size:17px}#help li+li{margin-top:6px}
+mark{background:rgba(214,51,108,.24);color:inherit;padding:1px 5px;border-radius:4px}
 .page{margin-top:22px}
 .doc{margin-top:28px}.dh{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:2px solid var(--ink);padding-top:10px}
 .dh h2{font-size:17px;margin:0;overflow-wrap:anywhere;min-width:0}.dh button{flex:none}
@@ -42,7 +45,7 @@ details{margin-top:12px;font-size:15px}details label{display:block;margin:8px 0}
 button.b{font:inherit;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 button.b{cursor:pointer}
 button.b[aria-pressed=true]{border-color:var(--main);color:var(--main);font-weight:700}
-#save{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700;margin-left:auto}
+#save{background:var(--red);color:#fff;border-color:var(--red);font-weight:700;margin-left:auto}
 #save:disabled{opacity:.45;cursor:default}
 #allwrap{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px}
 #allwrap input{width:20px;height:20px;accent-color:var(--main)}
@@ -61,14 +64,19 @@ button.b[aria-pressed=true]{border-color:var(--main);color:var(--main);font-weig
 <label class="ck"><input type="checkbox" id="whole" checked>‘교사명 :’ 같은 말까지 함께 지우기</label>
 <label class="ck"><input type="checkbox" id="corner" checked>오른쪽 위·아래 구석에 이름만 적힌 것도 찾기</label>
 <p class="sub">쉼표로 구분합니다. 바꾸면 열려 있는 PDF를 다시 찾습니다.</p></details>
+<div id="notice">
 <p id="status" role="status" aria-live="polite"></p>
-<p id="help" class="sub" hidden>분홍색 칸이 지워집니다. 칸을 누르면 제외되고, 다시 누르면 포함됩니다. 표와 쪽 위아래 구석 밖의 이름은 ‘찾는 기준 바꾸기’에 적으면 지워집니다.</p>
+<ul id="help" hidden>
+<li><mark>분홍색 칸</mark>이 지워집니다. 칸을 누르면 제외되고, 다시 누르면 포함됩니다.</li>
+<li>더 지울 곳이 있으면 아래 <mark>직접 칸 추가</mark>를 누르고 마우스로 긁어 네모로 지정하세요. 그 부분도 지워집니다.</li>
+</ul>
+</div>
 <div id="pages"></div>
 </main>
 <div id="bar" hidden><div>
 <button class="b" id="add" aria-pressed="false">직접 칸 추가</button>
 <label id="allwrap" hidden><input type="checkbox" id="all">모든 쪽 같은 위치에</label>
-<button class="b" id="save">지우고 다운로드</button>
+<button class="b" id="save">지우고 PDF 다운로드</button>
 </div></div>
 
 <script>/**
@@ -475,7 +483,7 @@ function drawBox(p,b){
 }
 function update(){
   const k=pages.reduce((a,p)=>a+p.boxes.filter(b=>b.on).length,0);
-  $('save').disabled=!k||busy;$('save').textContent=docs.length>1?'모두 지우고 다운로드':'지우고 다운로드';
+  $('save').disabled=!k||busy;$('save').textContent=docs.length>1?'모두 지우고 PDF 다운로드':'지우고 PDF 다운로드';
   for(const f of docs)f.btn.disabled=busy||!pages.some(p=>p.f===f&&p.boxes.some(b=>b.on));
   const miss=pages.filter(p=>!p.boxes.some(b=>b.on));
   if(k)say(`${docs.length>1?`PDF ${docs.length}개, `:''}${pages.length}쪽에서 ${k}칸을 지웁니다.`+(miss.length?` 지울 칸이 없는 쪽이 ${miss.length}쪽 있으니 확인하세요.`:'')+(failed.length?` 열지 못한 파일: ${failed.join(', ')}`:''));
