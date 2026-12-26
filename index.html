@@ -28,12 +28,13 @@ main{max-width:992px;margin:0 auto;padding:24px 16px 130px}
 #drop.small #dropt{background:none;color:var(--ink);padding:0;margin:0;font-size:16px;min-width:0;overflow-wrap:anywhere}
 #drop.small #drops{flex:none;color:var(--main);font-weight:700}
 #file{position:absolute;opacity:0;width:1px;height:1px}
-#notice{margin-top:12px;padding:18px 20px;border-radius:12px;background:var(--red-bg);color:var(--ink)}
+#notice{margin-top:12px;padding:15px 20px;border-radius:12px;background:var(--red-bg);color:var(--ink);font-size:16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 44px}
+#notice b{color:#c81e1e}
 #notice:has(#status:empty){display:none}
 #notice.work{background:#d8eafa}
-#status{font-size:20px;line-height:1.4;letter-spacing:-.01em}
-#help{list-style:none;margin:8px 0 0;padding:0;font-size:16px}
-#help li+li{margin-top:2px}
+#help{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px}
+#help li{padding-left:13px;position:relative}
+#help li::before{content:"";position:absolute;left:0;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--ink)}
 details{margin-top:12px;font-size:15px}
 summary{cursor:pointer;color:var(--sub);padding:6px 2px;width:max-content}
 summary:hover{color:var(--main)}
@@ -69,7 +70,7 @@ button.b:disabled{opacity:.45;cursor:default}
 #allwrap{font-size:15px}
 #esc{font-size:14px;color:var(--sub)}
 @media(hover:none){#esc{display:none}}
-@media(max-width:600px){main{padding-top:14px}#drop:not(.small){min-height:220px}#status{font-size:18px}#help{font-size:15px}#save{padding:0 16px}}
+@media(max-width:600px){main{padding-top:14px}#drop:not(.small){min-height:220px}#notice{font-size:15px}#save{padding:0 16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
