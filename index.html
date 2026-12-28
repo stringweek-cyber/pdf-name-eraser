@@ -20,13 +20,18 @@ header>div{max-width:992px;margin:0 auto;padding:14px 16px;display:flex;flex-wra
 h1{font-size:20px;line-height:1.4;letter-spacing:-.02em;margin:0}
 header p{font-size:13px;color:var(--sub)}
 main{max-width:992px;margin:0 auto;padding:24px 16px 130px}
-#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:260px;padding:24px;text-align:center;background:var(--card);border:1.5px dashed #9cc3e6;border-radius:16px;cursor:pointer;transition:background .15s,border-color .15s}
-#drop:hover,#drop.over{background:var(--tint);border-color:var(--main)}
+#drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:260px;padding:24px;text-align:center;background:var(--card);border:1.5px dashed #9cc3e6;border-radius:16px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+#drop:hover{background:var(--tint);border-color:var(--main)}
 #drop:focus-within{outline:3px solid #8fc1ee;outline-offset:2px}
 #dropt{font-size:17px;color:#fff;background:var(--main);border-radius:10px;padding:10px 28px;margin-bottom:8px}
 #drop.small{flex-direction:row;justify-content:space-between;gap:16px;min-height:0;padding:12px 18px;border:1px solid var(--line);border-radius:12px;text-align:left}
 #drop.small #dropt{background:none;color:var(--ink);padding:0;margin:0;font-size:16px;min-width:0;overflow-wrap:anywhere}
 #drop.small #drops{flex:none;color:var(--main);font-weight:700}
+#here{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:inherit;background:#cfe6fb;color:var(--main);font-size:24px;font-weight:700}
+#drop.small #here{font-size:18px}
+#drop.over{border:3px dashed var(--main);transform:scale(1.02);box-shadow:0 8px 24px rgba(23,102,181,.22)}
+#drop.over.small{position:sticky;top:12px;z-index:5;margin:-2px;padding:12px 18px}
+#drop.over #here{display:flex}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 #notice{margin-top:12px;padding:15px 20px;border-radius:12px;background:var(--red-bg);color:var(--ink);font-size:16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 44px}
 #notice b{color:#c81e1e}
@@ -80,7 +85,7 @@ button.b:disabled{opacity:.45;cursor:default}
 <body>
 <header><div><h1>PDF 이름 지우기</h1><p>PDF는 이 기기 안에서만 처리되고, 어디로도 전송되지 않습니다.</p></div></header>
 <main>
-<label id="drop"><input id="file" type="file" accept="application/pdf,.pdf" multiple><b id="dropt">PDF 선택</b><span class="sub" id="drops">여러 개를 한 번에 선택하거나 끌어다 놓을 수 있습니다</span></label>
+<label id="drop"><input id="file" type="file" accept="application/pdf,.pdf" multiple><b id="dropt">PDF 선택</b><span class="sub" id="drops">여러 개를 한 번에 선택하거나 끌어다 놓을 수 있습니다</span><span id="here" aria-hidden="true">여기에 놓으세요</span></label>
 <div id="notice">
 <p id="status" role="status" aria-live="polite"></p>
 <ul id="help" hidden>
@@ -600,9 +605,10 @@ async function save(targets){
 }
 
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)open(f)};
-addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
-addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
-addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');if(e.dataTransfer.files.length)open(e.dataTransfer.files)});
+const over=v=>$('drop').classList.toggle('over',v),hasFile=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+for(const t of['dragenter','dragover'])addEventListener(t,e=>{if(!hasFile(e))return;e.preventDefault();e.dataTransfer.dropEffect=busy?'none':'copy';over(!busy)});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)over(false)});
+addEventListener('drop',e=>{if(!hasFile(e))return;e.preventDefault();over(false);if(e.dataTransfer.files.length)open(e.dataTransfer.files)});
 for(const id of['keys','labels','names','corner','neis','whole'])$(id).onchange=()=>{if(docs.length&&!busy)rescan()};
 function addMode(on){document.body.classList.toggle('adding',on);$('add').setAttribute('aria-pressed',on);$('add').textContent=on?'추가 끝내기':'직접 칸 추가';$('allwrap').hidden=$('esc').hidden=!on}
 $('add').onclick=()=>addMode(!document.body.classList.contains('adding'));
